@@ -1,4 +1,4 @@
-name: Build SA-MP Mobile APK
+name: Build Castillo Client APK
 
 # SA-MP Mobile on top of Winlator Ludashi (open source, MIT).
 # The repository only holds the SA-MP parts: overlay/ (new files), patches/ (changes to
@@ -95,21 +95,21 @@ jobs:
       - name: Collect outputs
         run: |
           mkdir -p out
-          cp ludashi/app/build/outputs/apk/release/*.apk "out/SA-MP-Mobile-${{ github.run_number }}.apk"
+          cp ludashi/app/build/outputs/apk/release/*.apk "out/Castillo-Client-${{ github.run_number }}.apk"
           cp ludashi/app/src/main/assets/samp/sampinject.exe out/sampinject.exe
           ls -la out
 
       - name: Upload (Actions artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: SA-MP-Mobile-APK
+          name: Castillo-Client-APK
           path: out/*
 
       - name: Publish as a GitHub Release (easy phone download)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ludashi-build-${{ github.run_number }}
-          name: SA-MP Mobile (Ludashi) build ${{ github.run_number }}
+          tag_name: castillo-build-${{ github.run_number }}
+          name: Castillo Client build ${{ github.run_number }}
           files: |
             out/*.apk
             out/sampinject.exe

@@ -7,7 +7,7 @@ index 7e734cd..a6991d3 100644
  
      <application
 -        android:label="Winlator Ludashi"
-+        android:label="SA-MP Mobile"
++        android:label="Castillo Client"
          android:icon="@mipmap/ic_launcher"
          android:roundIcon="@mipmap/ic_launcher_round"
          android:theme="@style/AppTheme"

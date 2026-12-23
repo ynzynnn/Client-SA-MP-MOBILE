@@ -163,6 +163,67 @@ public class SampClients {
         return dir != null && findCaseInsensitive(dir, "gta_sa.exe") != null;
     }
 
+    /** Snapshot of gta_sa.exe and PC mod components (ASI, CLEO, SAMPFUNCS, MoonLoader). */
+    public static class ModReport {
+        public String gtaExeStatus = "missing";
+        public String sampVersion;
+        public boolean hasDinput8;
+        public boolean hasCleo4;
+        public boolean hasCleo5;
+        public boolean hasSampfuncs;
+        public boolean hasMoonLoader;
+        public boolean hasModLoader;
+
+        public boolean hasAnyAsiMod() {
+            return hasCleo4 || hasCleo5 || hasSampfuncs || hasMoonLoader || hasModLoader;
+        }
+
+        public String summaryLine() {
+            ArrayList<String> mods = new ArrayList<>();
+            if (hasDinput8) mods.add("ASI Loader (dinput8.dll)");
+            if (hasCleo4) mods.add("CLEO 4");
+            if (hasCleo5) mods.add("CLEO 5");
+            if (hasSampfuncs) mods.add("SAMPFUNCS");
+            if (hasMoonLoader) mods.add("MoonLoader");
+            if (hasModLoader) mods.add("ModLoader");
+            String modPart = mods.isEmpty() ? "none detected" : android.text.TextUtils.join(", ", mods);
+            return "gta_sa.exe: " + gtaExeStatus + " | Mods: " + modPart;
+        }
+
+        public String warningLine() {
+            if ("non-1.0-US".equals(gtaExeStatus)) {
+                return "Warning: gta_sa.exe does not match 1.0 US. SA-MP and ASI/CLEO mods may crash.";
+            }
+            if (hasAnyAsiMod() && !hasDinput8) {
+                return "Warning: ASI mods found, but dinput8.dll (ASI Loader) is missing.";
+            }
+            if (hasCleo5 && (hasSampfuncs || hasMoonLoader)) {
+                return "Warning: CLEO 5 can conflict with SAMPFUNCS/MoonLoader. CLEO 4 is recommended.";
+            }
+            return null;
+        }
+    }
+
+    public static ModReport inspectGtaFolder(File dir) {
+        ModReport r = new ModReport();
+        if (dir == null || !dir.isDirectory()) return r;
+        File exe = findCaseInsensitive(dir, "gta_sa.exe");
+        if (exe != null && exe.isFile()) {
+            long entry = readEntryPoint(exe);
+            long size = exe.length();
+            boolean us10 = (entry == 0x424570L || entry == 0x4245B0L || (size >= 14380000L && size <= 14450000L));
+            r.gtaExeStatus = us10 ? "1.0 US" : "non-1.0-US";
+        }
+        r.sampVersion = detectVersion(dir);
+        r.hasDinput8 = findCaseInsensitive(dir, "dinput8.dll") != null;
+        r.hasCleo4 = findCaseInsensitive(dir, "cleo.asi") != null;
+        r.hasCleo5 = findCaseInsensitive(dir, "cleo5.asi") != null;
+        r.hasSampfuncs = findCaseInsensitive(dir, "SAMPFUNCS.asi") != null;
+        r.hasMoonLoader = findCaseInsensitive(dir, "MoonLoader.asi") != null;
+        r.hasModLoader = findCaseInsensitive(dir, "modloader.asi") != null;
+        return r;
+    }
+
     public static ArrayList<String> knownVersions() {
         return new ArrayList<>(Arrays.asList("0.3.7-R1", "0.3.7-R2", "0.3.7-R3", "0.3.7-R4", "0.3.7-R4-2", "0.3.7-R5", "0.3.DL-R1"));
     }

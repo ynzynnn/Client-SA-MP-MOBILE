@@ -285,7 +285,7 @@ public class CrashLog {
         prune(context);
         File f = new File(getLogsDir(context), "game-" + stamp() + ".txt");
         StringBuilder sb = new StringBuilder();
-        sb.append("=== SA-MP Mobile game log ===\n");
+        sb.append("=== Castillo Client game log ===\n");
         sb.append("Started: ").append(now()).append('\n');
         sb.append(deviceInfo(context)).append('\n');
 
@@ -451,7 +451,14 @@ public class CrashLog {
                 }
             }
             if (gtaDir != null) {
-                String[][] paths = {{"SAMPFUNCS", "SAMPFUNCS.log"}, {"modloader", "modloader.log"}, {null, "cleo.log"}, {null, "omp-client.log"}};
+                String[][] paths = {
+                    {"SAMPFUNCS", "SAMPFUNCS.log"},
+                    {"moonloader", "moonloader.log"},
+                    {null, "MoonLoader.log"},
+                    {"modloader", "modloader.log"},
+                    {null, "cleo.log"},
+                    {null, "omp-client.log"}
+                };
                 for (String[] p : paths) {
                     File dir = p[0] != null ? SampClients.findCaseInsensitive(gtaDir, p[0]) : gtaDir;
                     if (dir == null) continue;

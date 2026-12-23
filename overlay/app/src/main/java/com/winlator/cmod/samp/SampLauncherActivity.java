@@ -83,6 +83,8 @@ public class SampLauncherActivity extends AppCompatActivity {
     private EditText etNickname;
     private TextView tvSystem;
     private TextView tvClient;
+    private TextView tvMods;
+    private TextView tvModWarning;
     private LinearLayout serverList;
     private ProgressDialog progress;
 
@@ -139,6 +141,8 @@ public class SampLauncherActivity extends AppCompatActivity {
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, primary ? 18 : 14);
         if (primary) b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setBackground(rounded(primary ? ACCENT : Color.rgb(48, 54, 62), 8));
+        b.setMinimumHeight(dp(44));
+        b.setMinHeight(dp(44));
         b.setPadding(dp(14), dp(10), dp(14), dp(10));
         b.setOnClickListener(l);
         return b;
@@ -197,8 +201,8 @@ public class SampLauncherActivity extends AppCompatActivity {
         root.setPadding(dp(16), dp(16), dp(16), dp(24));
         scroll.addView(root);
 
-        root.addView(text("SA-MP Mobile", 26, TEXT, true));
-        TextView sub = text("Desktop GTA San Andreas + SA-MP, running through Wine", 13, DIM, false);
+        root.addView(text("Castillo Client", 26, TEXT, true));
+        TextView sub = text("Desktop GTA San Andreas + SA-MP and PC mods on Wine", 13, DIM, false);
         root.addView(sub);
 
         /* Game */
@@ -212,6 +216,11 @@ public class SampLauncherActivity extends AppCompatActivity {
         addSpaced(game, pathRow, 6);
         tvClient = text("", 14, TEXT, false);
         addSpaced(game, tvClient, 10);
+        tvMods = text("", 12, DIM, false);
+        addSpaced(game, tvMods, 4);
+        tvModWarning = text("", 12, ACCENT, false);
+        tvModWarning.setVisibility(View.GONE);
+        addSpaced(game, tvModWarning, 4);
         LinearLayout clientRow = row();
         addWeighted(clientRow, button("Change client version", false, v -> showVersionDialog()), 1, 0);
         addWeighted(clientRow, button("Import client files", false, v -> pickFolder(REQUEST_CLIENT_FOLDER)), 1, 8);
@@ -256,11 +265,27 @@ public class SampLauncherActivity extends AppCompatActivity {
 
         File gta = new File(etGtaPath.getText().toString().trim());
         String clientText;
-        if (etGtaPath.getText().toString().trim().isEmpty()) clientText = "No GTA folder selected";
-        else if (!SampClients.isGtaFolder(gta)) clientText = "gta_sa.exe not found in this folder";
+        if (etGtaPath.getText().toString().trim().isEmpty()) {
+            clientText = "No GTA folder selected";
+            tvMods.setText("");
+            tvModWarning.setVisibility(View.GONE);
+        }
+        else if (!SampClients.isGtaFolder(gta)) {
+            clientText = "gta_sa.exe not found in this folder";
+            tvMods.setText("");
+            tvModWarning.setVisibility(View.GONE);
+        }
         else {
-            String v = SampClients.detectVersion(gta);
-            clientText = v == null ? "SA-MP client: not installed in this folder" : "SA-MP client: " + v;
+            SampClients.ModReport report = SampClients.inspectGtaFolder(gta);
+            clientText = report.sampVersion == null ? "SA-MP client: not installed in this folder" : "SA-MP client: " + report.sampVersion;
+            tvMods.setText(report.summaryLine());
+            String warn = report.warningLine();
+            if (warn != null) {
+                tvModWarning.setText(warn);
+                tvModWarning.setVisibility(View.VISIBLE);
+            } else {
+                tvModWarning.setVisibility(View.GONE);
+            }
         }
         tvClient.setText(clientText);
     }
@@ -430,7 +455,7 @@ public class SampLauncherActivity extends AppCompatActivity {
                 String name = show.getName();
                 String message;
                 if (name.startsWith("game-")) message = "The game closed. A log of this launch was saved, so if it crashed you can see why.";
-                else message = "SA-MP Mobile crashed last time. A crash log was saved.";
+                else message = "Castillo Client crashed last time. A crash log was saved.";
                 new AlertDialog.Builder(this)
                     .setTitle("Crash log saved")
                     .setMessage(message + "\n\n" + name)
@@ -492,7 +517,7 @@ public class SampLauncherActivity extends AppCompatActivity {
     private void shareLog(File file) {
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_SUBJECT, "SA-MP Mobile log " + file.getName());
+        send.putExtra(Intent.EXTRA_SUBJECT, "Castillo Client log " + file.getName());
         send.putExtra(Intent.EXTRA_TEXT, CrashLog.forSharing(file));
         try {
             startActivity(Intent.createChooser(send, "Share log"));
@@ -615,7 +640,8 @@ public class SampLauncherActivity extends AppCompatActivity {
             JSONObject data = new JSONObject();
             data.put("name", "SA-MP");
             data.put("screenSize", Container.DEFAULT_SCREEN_SIZE);
-            data.put("envVars", Container.DEFAULT_ENV_VARS.replaceAll("DXVK_HUD=\\S+ ?", ""));
+            String baseEnv = Container.DEFAULT_ENV_VARS.replaceAll("DXVK_HUD=\\S+ ?", "").trim();
+            data.put("envVars", baseEnv + " WINEDLLOVERRIDES=dinput8=n,b");
             data.put("graphicsDriver", Container.DEFAULT_GRAPHICS_DRIVER);
             data.put("graphicsDriverConfig", Container.DEFAULT_GRAPHICSDRIVERCONFIG);
             data.put("rendererNative", false);
@@ -715,8 +741,8 @@ public class SampLauncherActivity extends AppCompatActivity {
         sb.append("sampMode=1\n");
         sb.append("sampLog=").append(sessionLog.getPath()).append("\n");
         sb.append("sampGta=").append(gta.getPath()).append("\n");
-        /* errors, exceptions and DLL loads from Wine; segfault details from Box86/Box64 */
-        sb.append("envVars=WINEDEBUG=-all,err+all,warn+seh,warn+module,+loaddll BOX86_LOG=1 BOX86_SHOWSEGV=1 BOX86_NOBANNER=0 BOX64_LOG=1 BOX64_SHOWSEGV=1 BOX64_NOBANNER=0\n");
+        /* errors, exceptions, DLL loads from Wine; dinput8 native-first for ASI Loader; Box86/Box64 segfaults */
+        sb.append("envVars=WINEDLLOVERRIDES=dinput8=n,b WINEDEBUG=-all,err+all,warn+seh,warn+module,+loaddll BOX86_LOG=1 BOX86_SHOWSEGV=1 BOX86_NOBANNER=0 BOX64_LOG=1 BOX64_SHOWSEGV=1 BOX64_NOBANNER=0\n");
         if (profileId > 0) sb.append("controlsProfile=").append(profileId).append("\n");
         if (!FileUtils.writeString(shortcut, sb.toString())) {
             toast("Couldn't write the launch shortcut");
