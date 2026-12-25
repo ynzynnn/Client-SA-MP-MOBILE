@@ -637,16 +637,17 @@ public class SampLauncherActivity extends AppCompatActivity {
             contentsManager.syncContents();
             String runtime = manager.getContainers().get(0).getWineVersion();
             WineInfo wineInfo = WineInfo.fromIdentifier(this, contentsManager, runtime);
+            boolean isAdreno = new File("/sys/class/kgsl").exists();
             JSONObject data = new JSONObject();
             data.put("name", "SA-MP");
-            data.put("screenSize", Container.DEFAULT_SCREEN_SIZE);
+            data.put("screenSize", isAdreno ? Container.DEFAULT_SCREEN_SIZE : "800x600");
             String baseEnv = Container.DEFAULT_ENV_VARS.replaceAll("DXVK_HUD=\\S+ ?", "").trim();
             data.put("envVars", baseEnv + " WINEDLLOVERRIDES=dinput8=n,b");
             data.put("graphicsDriver", Container.DEFAULT_GRAPHICS_DRIVER);
             data.put("graphicsDriverConfig", Container.DEFAULT_GRAPHICSDRIVERCONFIG);
             data.put("rendererNative", false);
             data.put("rendererPresentMode", "fifo");
-            data.put("dxwrapper", Container.DEFAULT_DXWRAPPER);
+            data.put("dxwrapper", isAdreno ? Container.DEFAULT_DXWRAPPER : "wined3d");
             data.put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG);
             data.put("audioDriver", Container.DEFAULT_AUDIO_DRIVER);
             data.put("emulator", wineInfo.isArm64EC() ? "FEXCore" : "Box64");
@@ -655,7 +656,7 @@ public class SampLauncherActivity extends AppCompatActivity {
             data.put("box64Version", wineInfo.isArm64EC() ? DefaultVersion.WOWBOX64 : DefaultVersion.BOX64);
             data.put("box64Preset", Box64Preset.COMPATIBILITY);
             data.put("fexcoreVersion", DefaultVersion.FEXCORE);
-            data.put("fexcorePreset", FEXCorePreset.INTERMEDIATE);
+            data.put("fexcorePreset", FEXCorePreset.STABILITY);
             data.put("wineVersion", runtime);
             data.put("showFPS", false);
             OpenGLDriverDefaults.initialize(this, data);
