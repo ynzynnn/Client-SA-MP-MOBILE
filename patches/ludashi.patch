@@ -148,10 +148,10 @@ index ec04d53..cdfbb64 100644
          setupSidebarGraphicsControls();
      }
 diff --git a/app/src/main/java/com/winlator/cmod/xenvironment/ImageFsInstaller.java b/app/src/main/java/com/winlator/cmod/xenvironment/ImageFsInstaller.java
-index 0000000..1111111 100644
+index d5fc92c..486e665 100644
 --- a/app/src/main/java/com/winlator/cmod/xenvironment/ImageFsInstaller.java
 +++ b/app/src/main/java/com/winlator/cmod/xenvironment/ImageFsInstaller.java
-@@ -69,17 +69,29 @@
+@@ -69,17 +69,26 @@ public abstract class ImageFsInstaller {
          for (String version : versions) {
              File outFile = new File(rootDir, "opt/" + version);
              outFile.mkdirs();
@@ -181,7 +181,7 @@ index 0000000..1111111 100644
           }
      }
  
-@@ -119,17 +131,26 @@
+@@ -119,17 +128,23 @@ public abstract class ImageFsInstaller {
          Executors.newSingleThreadExecutor().execute(() -> {
              clearRootDir(rootDir);
              final byte compressionRatio = 22;
@@ -208,7 +208,7 @@ index 0000000..1111111 100644
  
              if (success) {
                  installWineFromAssets(dialog, activity);
-@@ -156,13 +177,16 @@
+@@ -156,13 +171,15 @@ public abstract class ImageFsInstaller {
              android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
              clearRootDir(rootDir);
              final byte compressionRatio = 22;
@@ -227,7 +227,7 @@ index 0000000..1111111 100644
                          if (size > 0 && contentLength > 0) {
                              long totalSize = totalSizeRef.addAndGet(size);
                              int progress = Math.min(75, (int)(((float)totalSize / contentLength) * 75));
-@@ -179,7 +203,10 @@
+@@ -179,7 +196,10 @@ public abstract class ImageFsInstaller {
                              }
                          }
                          return file;
