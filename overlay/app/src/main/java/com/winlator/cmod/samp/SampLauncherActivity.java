@@ -656,7 +656,7 @@ public class SampLauncherActivity extends AppCompatActivity {
             data.put("graphicsDriverConfig", Container.DEFAULT_GRAPHICSDRIVERCONFIG);
             data.put("rendererNative", false);
             data.put("rendererPresentMode", "fifo");
-            data.put("dxwrapper", isAdreno ? Container.DEFAULT_DXWRAPPER : "wined3d");
+            data.put("dxwrapper", Container.DEFAULT_DXWRAPPER);
             data.put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG);
             data.put("audioDriver", Container.DEFAULT_AUDIO_DRIVER);
             data.put("emulator", wineInfo.isArm64EC() ? "FEXCore" : "Box64");
