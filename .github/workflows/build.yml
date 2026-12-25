@@ -67,30 +67,18 @@ jobs:
           i686-w64-mingw32-gcc -O2 -s -static -mwindows -o app/src/main/assets/samp/sampinject.exe tools/sampinject/sampinject.c
           ls -la app/src/main/assets/samp/sampinject.exe
 
-      - name: Bundle Khronos Vulkan validation layer (as Ludashi's own workflow does)
+      - name: Trim unused assets and remove bundled runtime archives (served via R2 CDN)
         working-directory: ludashi
         run: |
-          set -euo pipefail
-          VVL_VERSION="1.4.357.0"
-          VVL_SHA256="daaeac9291167a2d5257a8a0f7c0a86e56d0821d0211af661710fe68c8040ffa"
-          VVL_ARCHIVE="$RUNNER_TEMP/android-binaries-$VVL_VERSION.tar.gz"
-          VVL_DIR="$RUNNER_TEMP/vulkan-validation-layers"
-          curl --retry 3 -fL \
-            "https://github.com/KhronosGroup/Vulkan-ValidationLayers/releases/download/vulkan-sdk-$VVL_VERSION/android-binaries-$VVL_VERSION.tar.gz" \
-            -o "$VVL_ARCHIVE"
-          echo "$VVL_SHA256  $VVL_ARCHIVE" | sha256sum -c -
-          mkdir -p "$VVL_DIR"
-          tar -xzf "$VVL_ARCHIVE" -C "$VVL_DIR"
-          LAYER="$(find "$VVL_DIR" -type f -path '*/arm64-v8a/libVkLayer_khronos_validation.so' -print -quit)"
-          test -n "$LAYER"
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp "$LAYER" app/src/main/jniLibs/arm64-v8a/libVkLayer_khronos_validation.so
+          rm -f app/src/main/assets/default_music.mp3
+          rm -f app/src/main/assets/imagefs.tar.zst
+          rm -f app/src/main/assets/proton-9.0-arm64ec.tar.zst
 
-      - name: Build APK
+      - name: Build APK (slim release, R2 on-demand runtime)
         working-directory: ludashi
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --stacktrace
+          ./gradlew assembleRelease -x downloadImageFS -x downloadProton --stacktrace
 
       - name: Collect outputs
         run: |

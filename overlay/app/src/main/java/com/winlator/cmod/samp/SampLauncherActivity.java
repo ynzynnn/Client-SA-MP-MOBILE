@@ -612,6 +612,15 @@ public class SampLauncherActivity extends AppCompatActivity {
             return;
         }
         if (!systemReady()) {
+            if (R2Assets.needsDownload(this)) {
+                new AlertDialog.Builder(this)
+                    .setTitle("Download runtime components")
+                    .setMessage("Castillo Client needs to download the Windows runtime (about 255 MB) once from the CDN before first-time setup.\n\nMake sure you are on Wi-Fi and have enough free space.")
+                    .setPositiveButton("Download", (d, w) -> startR2Download())
+                    .setNegativeButton("Cancel", null)
+                    .show();
+                return;
+            }
             new AlertDialog.Builder(this)
                 .setTitle("One-time setup")
                 .setMessage("The Windows system (Wine/Proton and the graphics drivers) needs to be set up first. This happens once and takes a few minutes.\n\nFollow the setup screens. When you reach the Winlator main screen, press Back to return here and connect.")
@@ -765,6 +774,41 @@ public class SampLauncherActivity extends AppCompatActivity {
         File dst = new File(InputControlsManager.getProfilesDir(this), "controls-" + SAMP_CONTROLS_PROFILE_ID + ".icp");
         FileUtils.copy(this, SAMP_CONTROLS_ASSET, dst);
         return dst.isFile() ? SAMP_CONTROLS_PROFILE_ID : 0;
+    }
+
+    /* -------------------------------------------------------- R2 download */
+
+    private void startR2Download() {
+        final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final ProgressDialog dlg = new ProgressDialog(this);
+        dlg.setTitle("Downloading runtime");
+        dlg.setMessage("Connecting to Castillo CDN...");
+        dlg.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        dlg.setMax(100);
+        dlg.setCancelable(false);
+        dlg.setButton(android.content.DialogInterface.BUTTON_NEGATIVE, "Cancel", (d, w) -> cancelled.set(true));
+        dlg.show();
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            String err = R2Assets.downloadAll(this, cancelled, (name, pct, doneBytes, totalBytes) ->
+                handler.post(() -> {
+                    if (isFinishing()) return;
+                    dlg.setProgress(pct);
+                    dlg.setMessage(String.format(java.util.Locale.US, "%s\n%.1f / %.1f MB",
+                        name, doneBytes / (1024f * 1024f), totalBytes / (1024f * 1024f)));
+                })
+            );
+            handler.post(() -> {
+                try { if (dlg.isShowing()) dlg.dismiss(); } catch (Exception e) {}
+                if (isFinishing()) return;
+                if (err != null) {
+                    toast(err);
+                    return;
+                }
+                toast("Download complete. Starting one-time setup...");
+                startActivity(new Intent(this, MainActivity.class));
+            });
+        });
     }
 
     /* -------------------------------------------------------- permissions */
