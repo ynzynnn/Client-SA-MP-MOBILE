@@ -164,7 +164,7 @@ index d5fc92c..486e665 100644
              AtomicLong totalSizeRef = new AtomicLong();
  
 -            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity, version + ".tar.zst", outFile, (file, size) -> {
-+            TarCompressorUtils.OnExtractFileListener progressListener = (file, size) -> {
++            com.winlator.cmod.core.OnExtractFileListener progressListener = (file, size) -> {
                  if (size > 0) {
                      long totalSize = totalSizeRef.addAndGet(size);
                      final int progress = (int)(((float)totalSize / contentLength) * 100);
@@ -193,7 +193,7 @@ index d5fc92c..486e665 100644
              AtomicLong totalSizeRef = new AtomicLong();
  
 -            boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity, "imagefs.tar.zst", rootDir, (file, size) -> {
-+            TarCompressorUtils.OnExtractFileListener progressListener = (file, size) -> {
++            com.winlator.cmod.core.OnExtractFileListener progressListener = (file, size) -> {
                  if (size > 0) {
                      long totalSize = totalSizeRef.addAndGet(size);
                      final int progress = (int)(((float)totalSize / contentLength) * 100);
@@ -223,7 +223,7 @@ index d5fc92c..486e665 100644
  
 -            boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity,
 -                    "imagefs.tar.zst", rootDir, (file, size) -> {
-+            TarCompressorUtils.OnExtractFileListener progressListener = (file, size) -> {
++            com.winlator.cmod.core.OnExtractFileListener progressListener = (file, size) -> {
                          if (size > 0 && contentLength > 0) {
                              long totalSize = totalSizeRef.addAndGet(size);
                              int progress = Math.min(75, (int)(((float)totalSize / contentLength) * 75));
