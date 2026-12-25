@@ -659,7 +659,7 @@ public class SampLauncherActivity extends AppCompatActivity {
             data.put("dxwrapper", Container.DEFAULT_DXWRAPPER);
             data.put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG);
             data.put("audioDriver", Container.DEFAULT_AUDIO_DRIVER);
-            data.put("emulator", wineInfo.isArm64EC() ? "FEXCore" : "Box64");
+            data.put("emulator", "Box64");
             data.put("wincomponents", Container.DEFAULT_WINCOMPONENTS);
             data.put("drives", drivesFor(gta));
             data.put("box64Version", wineInfo.isArm64EC() ? DefaultVersion.WOWBOX64 : DefaultVersion.BOX64);
@@ -691,8 +691,10 @@ public class SampLauncherActivity extends AppCompatActivity {
     }
 
     private void launch(ContainerManager manager, Container container, File gta, SampConfig.Server server, String nick) {
-        /* D: is always the GTA folder */
+        /* D: is always the GTA folder; use Box64 (wowbox64) so bass.dll does not crash in FEXCore */
         container.setDrives(drivesFor(gta));
+        if ("FEXCore".equalsIgnoreCase(container.getEmulator())) container.setEmulator("Box64");
+        if ("wined3d".equalsIgnoreCase(container.getDXWrapper())) container.setDXWrapper(Container.DEFAULT_DXWRAPPER);
         container.saveData();
 
         /* SA-MP reads the nickname and the game path from the registry */
