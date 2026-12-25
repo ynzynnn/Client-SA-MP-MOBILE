@@ -225,7 +225,7 @@ public class SampLauncherActivity extends AppCompatActivity {
         addWeighted(clientRow, button("Change client version", false, v -> showVersionDialog()), 1, 0);
         addWeighted(clientRow, button("Import client files", false, v -> pickFolder(REQUEST_CLIENT_FOLDER)), 1, 8);
         addSpaced(game, clientRow, 8);
-        TextView ompNote = text("open.mp servers accept the 0.3.7 and 0.3.DL clients, so connect to them like any other server.", 12, DIM, false);
+        TextView ompNote = text("Primary target: SA-MP 0.3.DL-R1 (requires the SAMP folder). open.mp servers also accept 0.3.DL.", 12, DIM, false);
         addSpaced(game, ompNote, 8);
 
         /* Player */

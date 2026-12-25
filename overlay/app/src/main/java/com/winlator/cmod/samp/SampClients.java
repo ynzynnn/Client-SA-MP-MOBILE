@@ -163,10 +163,14 @@ public class SampClients {
         return dir != null && findCaseInsensitive(dir, "gta_sa.exe") != null;
     }
 
+    /** Current primary SA-MP target version for Castillo Client. */
+    public static final String PRIORITY_VERSION = "0.3.DL-R1";
+
     /** Snapshot of gta_sa.exe and PC mod components (ASI, CLEO, SAMPFUNCS, MoonLoader). */
     public static class ModReport {
         public String gtaExeStatus = "missing";
         public String sampVersion;
+        public boolean hasSampDir;
         public boolean hasDinput8;
         public boolean hasCleo4;
         public boolean hasCleo5;
@@ -194,11 +198,20 @@ public class SampClients {
             if ("non-1.0-US".equals(gtaExeStatus)) {
                 return "Warning: gta_sa.exe does not match 1.0 US. SA-MP and ASI/CLEO mods may crash.";
             }
+            if (PRIORITY_VERSION.equals(sampVersion) && !hasSampDir) {
+                return "Warning: SAMP folder is missing. 0.3.DL-R1 requires the SAMP folder for custom models.";
+            }
+            if (PRIORITY_VERSION.equals(sampVersion) && hasSampfuncs) {
+                return "Warning: SAMPFUNCS 5.4.x is built for 0.3.7-R1 and may crash on 0.3.DL-R1.";
+            }
             if (hasAnyAsiMod() && !hasDinput8) {
                 return "Warning: ASI mods found, but dinput8.dll (ASI Loader) is missing.";
             }
             if (hasCleo5 && (hasSampfuncs || hasMoonLoader)) {
                 return "Warning: CLEO 5 can conflict with SAMPFUNCS/MoonLoader. CLEO 4 is recommended.";
+            }
+            if (sampVersion != null && !PRIORITY_VERSION.equals(sampVersion)) {
+                return "Note: Primary target is 0.3.DL-R1 (detected " + sampVersion + ").";
             }
             return null;
         }
@@ -215,6 +228,7 @@ public class SampClients {
             r.gtaExeStatus = us10 ? "1.0 US" : "non-1.0-US";
         }
         r.sampVersion = detectVersion(dir);
+        r.hasSampDir = findCaseInsensitive(dir, CLIENT_DIR) != null;
         r.hasDinput8 = findCaseInsensitive(dir, "dinput8.dll") != null;
         r.hasCleo4 = findCaseInsensitive(dir, "cleo.asi") != null;
         r.hasCleo5 = findCaseInsensitive(dir, "cleo5.asi") != null;
@@ -225,6 +239,6 @@ public class SampClients {
     }
 
     public static ArrayList<String> knownVersions() {
-        return new ArrayList<>(Arrays.asList("0.3.7-R1", "0.3.7-R2", "0.3.7-R3", "0.3.7-R4", "0.3.7-R4-2", "0.3.7-R5", "0.3.DL-R1"));
+        return new ArrayList<>(Arrays.asList("0.3.DL-R1", "0.3.7-R1", "0.3.7-R2", "0.3.7-R3", "0.3.7-R4", "0.3.7-R4-2", "0.3.7-R5"));
     }
 }
